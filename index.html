@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d20">
+<meta name="description" content="Play NEON RUSH, a fast neon arcade game. Collect stars, dodge obstacles and beat your best score.">
+<title>NEON RUSH — Neon Arcade</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#080b18;--panel:#121a31;--line:#29365c;--cyan:#31e6ff;--purple:#a477ff;--pink:#ff4d91;--muted:#aab5d2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26305b 0%,var(--bg) 58%);color:#fff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;color:#fff;font-weight:800;border-radius:12px;padding:12px 16px;background:linear-gradient(110deg,#713dff,#315fe9);box-shadow:0 8px 25px #583bba35}button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{width:min(1050px,94%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}.brand{font-size:clamp(24px,5vw,38px);font-weight:1000;letter-spacing:2px;color:#fff;text-shadow:0 0 18px #8a5cff}.brand span{color:var(--cyan)}.tag{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.hero{text-align:center;padding:16px 0 24px}.hero h1{font-size:clamp(34px,8vw,68px);line-height:1;margin:12px 0;background:linear-gradient(90deg,#fff,#9e8aff,#42eaff);background-clip:text;color:transparent}.hero p{color:var(--muted);margin:10px auto 18px;max-width:540px}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(245px,.8fr);gap:18px;align-items:start}.panel{background:linear-gradient(145deg,#151e39ee,#0d1428f2);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 15px 45px #0005}.gamepanel{position:relative}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}.stat{background:#080f22;border:1px solid #253457;border-radius:13px;padding:10px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}.stat strong{font-size:25px;font-variant-numeric:tabular-nums}
+.stage{position:relative;max-width:540px;margin:auto}canvas{display:block;width:100%;height:auto;aspect-ratio:420/520;border-radius:16px;border:1px solid #34466f;background:#070b19;touch-action:none}
+.overlay{position:absolute;inset:0;border-radius:16px;background:#070b19e8;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px}.overlay.hidden{display:none}.overlay h2{font-size:clamp(27px,6vw,42px);margin:0}.overlay p{color:var(--muted);max-width:300px;line-height:1.5;margin:0}.overlay .orb{font-size:45px;filter:drop-shadow(0 0 15px var(--cyan))}
+.controls{display:flex;justify-content:center;gap:18px;margin:13px auto 0}.control{font-size:24px;width:90px;background:#172446;border:1px solid #3b5285;touch-action:none}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}
+.side{display:grid;gap:14px}.section-title{font-size:15px;margin:0 0 12px;letter-spacing:.5px}.profile-row{display:flex;gap:8px}.profile-row input{min-width:0;flex:1}.input{background:#080f22;border:1px solid #34466f;color:white;padding:11px;border-radius:10px;width:100%}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.leader{list-style:none;padding:0;margin:0}.leader li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #263454;font-size:13px}.leader li:last-child{border:0}.rank{color:var(--cyan);font-weight:900;margin-right:8px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secondary{background:#1a294c;border:1px solid #3a4f7d;box-shadow:none}.wide{width:100%}.badge{display:inline-block;border:1px solid #40527c;border-radius:99px;padding:5px 9px;color:#c8d5f4;font-size:11px}
+footer{text-align:center;color:#7887aa;font-size:11px;padding:25px 0 35px}.notice{font-size:12px;color:#9eacd0;line-height:1.5;margin-top:10px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.side .profile-card{grid-column:1/-1}.hero{padding-top:5px}.top{padding:13px 0}}
+@media(max-width:430px){.side{grid-template-columns:1fr}.side .profile-card{grid-column:auto}.panel{padding:12px}.controls button{width:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="brand">NEON<span>RUSH</span></div><div class="tag">ARCADE • DODGE • SURVIVE</div></div><span class="badge">WEB EDITION 1.0</span></header>
+<section class="hero"><div class="badge">⚡ YOUR NEXT HIGH SCORE STARTS HERE</div><h1>OWN THE NIGHT.</h1><p>Collect glowing energy stars, dodge the neon hazards and push your score higher every round.</p></section>
+<main class="layout">
+<section class="panel gamepanel">
+<div class="stats">
+<div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+<div class="stat"><small>TIME</small><strong id="time">45</strong></div>
+<div class="stat"><small>PERSONAL BEST</small><strong id="best">0</strong></div>
+</div>
+<div class="stage">
+<canvas id="game" width="420" height="520" aria-label="NEON RUSH game. Move the ship left and right to collect stars and avoid red obstacles."></canvas>
+<div class="overlay" id="overlay"><div class="orb">✦</div><h2 id="overlayTitle">NEON RUSH</h2><p id="overlayText">You have 45 seconds. Collect stars and avoid red hazards. How high can you score?</p><button id="startBtn">START GAME ▶</button><span class="muted">Keyboard: ← → or A / D • Touch: use the controls below</span></div>
+</div>
+<div class="controls"><button class="control" id="leftBtn" aria-label="Move left">←</button><button class="control" id="rightBtn" aria-label="Move right">→</button></div>
+<p class="hint">Move left and right • ⭐ +10 points • Red hazards end the round</p>
+</section>
+<aside class="side">
+<section class="panel profile-card"><h3 class="section-title">👤 PLAYER PROFILE</h3><div class="profile-row"><input class="input" id="username" maxlength="16" placeholder="Your nickname" aria-label="Player nickname"><button id="saveName">SAVE</button></div><p class="muted" id="profileMsg">Your nickname and best score are saved on this device.</p></section>
+<section class="panel"><h3 class="section-title">🏆 LOCAL LEADERBOARD</h3><ol class="leader" id="leaderboard"><li class="muted">Play a round to appear here.</li></ol><p class="notice">This leaderboard is saved only in this browser. It is not a worldwide ranking.</p></section>
+<section class="panel"><h3 class="section-title">🎯 CHALLENGE A FRIEND</h3><p class="muted">Try to beat the target score. Share your result with friends.</p><div class="stat" style="margin-bottom:10px"><small>CHALLENGE TARGET</small><strong id="target">100</strong></div><button class="wide secondary" id="challengeBtn">PLAY 100-POINT CHALLENGE</button><button class="wide" style="margin-top:8px" id="shareBtn">SHARE MY SCORE ↗</button><p class="muted" id="shareMsg" aria-live="polite"></p></section>
+<section class="panel"><h3 class="section-title">🔊 GAME SETTINGS</h3><button class="wide secondary" id="soundBtn" aria-pressed="false">SOUND: OFF</button><p class="muted">Sound effects are generated in your browser.</p></section>
+</aside>
+</main>
+<footer>NEON RUSH © 2026 • Built for arcade fun.<br>Scores are stored locally on this device in this launch version.</footer>
+</div>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
+const W=420,H=520,DURATION=45,TARGET=100;
+let player={x:W/2,y:H-58},items=[],score=0,time=DURATION,elapsed=0,spawn=0,last=0,running=false,challenge=false;
+let keys={left:false,right:false},sound=false,audio=null;
+const get=(key,fallback)=>{try{const v=localStorage.getItem("nr_"+key);return v===null?fallback:JSON.parse(v)}catch{return fallback}};
+const put=(key,value)=>{try{localStorage.setItem("nr_"+key,JSON.stringify(value))}catch{}};
+let username=get("username","Player"),best=get("best",0),scores=get("scores",[]);
+$("username").value=username;$("best").textContent=best;$("target").textContent=TARGET;
+function safeName(){return String(username||"Player").slice(0,16)}
+function saveName(){username=$("username").value.trim().slice(0,16)||"Player";$("username").value=username;put("username",username);$("profileMsg").textContent="Saved as "+username+" on this device."}
+$("saveName").addEventListener("click",saveName);
+function beep(freq=650,duration=.07){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.frequency.value=freq;osc.type="sine";gain.gain.setValueAtTime(.055,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration)}catch{}}
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent="SOUND: "+(sound?"ON":"OFF");$("soundBtn").setAttribute("aria-pressed",String(sound));if(sound)beep(800)};
+function reset(){score=0;time=DURATION;elapsed=0;spawn=0;last=0;items=[];player.x=W/2;$("score").textContent=0;$("time").textContent=time}
+function showOverlay(title,message,buttonText){$("overlayTitle").textContent=title;$("overlayText").textContent=message;$("startBtn").textContent=buttonText;$("overlay").classList.remove("hidden")}
+function start(isChallenge=false){saveName();challenge=isChallenge;reset();running=true;$("overlay").classList.add("hidden");$("shareMsg").textContent="";requestAnimationFrame(loop)}
+$("startBtn").onclick=()=>start(false);$("challengeBtn").onclick=()=>start(true);
+function spawnItem(){const star=Math.random()<.53;items.push({x:24+Math.random()*(W-48),y:-22,star,r:star?12:15,speed:(star?165:195)+Math.random()*95+Math.min(score*.12,100)})}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#090f25");bg.addColorStop(1,"#070a16");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="rgba(90,130,210,.12)";ctx.lineWidth=1;
+ for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+ for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ // Decorative stars
+ for(let i=0;i<34;i++){const x=(i*97+31)%W,y=(i*67+Math.floor(elapsed*18))%H;ctx.fillStyle="rgba(160,190,255,.45)";ctx.fillRect(x,y,2,2)}
+ for(const o of items){ctx.save();ctx.shadowBlur=18;ctx.shadowColor=o.star?"#ffe45c":"#ff477d";if(o.star){ctx.fillStyle="#ffe45c";ctx.font="bold 27px Arial";ctx.textAlign="center";ctx.fillText("★",o.x,o.y+9)}else{ctx.fillStyle="#ff477d";ctx.beginPath();ctx.roundRect(o.x-o.r,o.y-o.r,o.r*2,o.r*2,5);ctx.fill()}ctx.restore()}
+ // Neon ship
+ ctx.save();ctx.translate(player.x,player.y);ctx.shadowBlur=24;ctx.shadowColor="#31e6ff";ctx.fillStyle="#31e6ff";ctx.beginPath();ctx.moveTo(0,-23);ctx.lineTo(-18,17);ctx.lineTo(0,10);ctx.lineTo(18,17);ctx.closePath();ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(0,-3,4,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function endGame(){
+ running=false;
+ if(score>best){best=score;put("best",best);$("best").textContent=best}
+ scores.push({name:safeName(),score,date:Date.now()});scores.sort((a,b)=>b.score-a.score);scores=scores.slice(0,10);put("scores",scores);renderBoard();draw();
+ const won=challenge&&score>=TARGET;
+ showOverlay(won?"CHALLENGE COMPLETE!":"ROUND OVER",`You scored ${score} points. ${won?"You beat the 100-point target!":"Can you beat your personal best of "+best+"?"}`,"PLAY AGAIN ↻");
+ $("shareMsg").textContent=won?"🏆 Challenge target beaten!":"Your result is ready to share.";
+}
+function loop(now){
+ if(!running)return;const dt=Math.min((now-last)/1000||0,.035);last=now;elapsed+=dt;time=Math.max(0,DURATION-Math.floor(elapsed));$("time").textContent=time;
+ const direction=(keys.right?1:0)-(keys.left?1:0);player.x=Math.max(22,Math.min(W-22,player.x+direction*310*dt));
+ spawn+=dt;const interval=Math.max(.24,.62-score/1400);if(spawn>=interval){spawn=0;spawnItem()}
+ for(let i=items.length-1;i>=0;i--){const o=items[i];o.y+=o.speed*dt;const dx=o.x-player.x,dy=o.y-player.y;if(Math.hypot(dx,dy)<(o.star?25:27)){if(o.star){score+=10;$("score").textContent=score;items.splice(i,1);beep(850,.06)}else{beep(130,.2);endGame();return}}else if(o.y>H+25)items.splice(i,1)}
+ draw();if(time<=0){endGame();return}requestAnimationFrame(loop)
+}
+function renderBoard(){const list=$("leaderboard");list.replaceChildren();if(!scores.length){const li=document.createElement("li");li.textContent="No scores yet — play your first round!";list.append(li);return}scores.slice(0,10).forEach((s,i)=>{const li=document.createElement("li"),name=document.createElement("span"),points=document.createElement("b");name.textContent=(["🥇","🥈","🥉"][i]||`${i+1}.`)+" "+s.name;points.textContent=s.score;li.append(name,points);list.append(li)})}
+function moveButton(id,key){const el=$(id);el.addEventListener("pointerdown",e=>{e.preventDefault();keys[key]=true;try{el.setPointerCapture(e.pointerId)}catch{}});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
+moveButton("leftBtn","left");moveButton("rightBtn","right");
+window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","a","d","A","D"].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true});
+window.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false});
+window.addEventListener("blur",()=>{keys.left=false;keys.right=false});
+$("shareBtn").onclick=async()=>{const message=`⚡ NEON RUSH ⚡\n${safeName()} scored ${score} points!\nCan you beat my score?`;try{if(navigator.share)await navigator.share({title:"NEON RUSH challenge",text:message,url:location.href});else if(navigator.clipboard){await navigator.clipboard.writeText(message+" "+location.href);$("shareMsg").textContent="Challenge copied. Share it with your friends!"}else{$("shareMsg").textContent=message}}catch(e){if(e.name!=="AbortError")$("shareMsg").textContent="Sharing isn't available here. Try copying the game link."}};
+renderBoard();draw();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script>
+</body>
+</html>
